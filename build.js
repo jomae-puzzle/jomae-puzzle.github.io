@@ -38,7 +38,7 @@ ${CFG.analyticsToken?`<script defer src="https://static.cloudflareinsights.com/b
 </head><body><div class="wrap${wide?' wide':''}">
 <header class="site-h"><a class="logo" href="${L('')}">今日の錠前</a><nav class="nav" aria-label="メニュー">${navItem('','今日の問題','today')}${navItem('archive','過去問','archive')}${navItem('practice','練習','practice')}${navItem('record','記録','record')}${navItem('guide','遊び方','guide')}</nav></header>
 <main>${body}</main>
-<footer class="site-f"><a href="${L('about')}">運営者情報</a><a href="${L('privacy')}">プライバシーポリシー</a><a href="${L('contact')}">お問い合わせ</a>${CFG.instagram?`<a href="${esc(CFG.instagram)}" rel="noopener" target="_blank">Instagram</a>`:''}<span>© 2026 ${PH(CFG.operator,'運営者名')}</span></footer>
+<footer class="site-f"><a href="${L('about')}">運営者情報</a><a href="${L('privacy')}">プライバシーポリシー</a><a href="${L('contact')}">お問い合わせ</a>${CFG.instagram?`<a href="${esc(CFG.instagram)}" rel="noopener" target="_blank">Instagram</a>`:''}${CFG.bookUrl?`<a href="${esc(CFG.bookUrl)}" rel="noopener" target="_blank">本（Amazon）</a>`:''}<span>© 2026 ${PH(CFG.operator,'運営者名')}</span></footer>
 </div>
 ${game?`<script src="${asset(dir,'config.js')}"></script><script src="${asset(dir,'core.js')}"></script><script src="${asset(dir,'records.js')}"></script><script src="${asset(dir,'game.js')}"></script>`:''}${rec&&!game?`<script src="${asset(dir,'records.js')}"></script>`:''}
 ${LINKS==='clean'?`<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>`:''}
@@ -59,6 +59,8 @@ const jdate=d=>{const[y,m,dd]=d.split('-').map(Number);return `${y}年${m}月${d
 const adSlot=()=>CFG.adsenseClient&&CFG.adsenseSlot?`<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(CFG.adsenseClient)}" data-ad-slot="${esc(CFG.adsenseSlot)}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script>`:'';
 const noscript=(dir,d)=>{const p=C.daily(d);return `<noscript><div class="plates">${p.cl.map(plate).join('')}</div><p>このページで遊ぶにはJavaScriptを有効にしてください。</p></noscript>`};
 
+// 本の案内（bookUrl があるときだけ）
+const bookBox=()=>CFG.bookUrl?`<div class="promo win" style="margin-top:22px"><span>紙の本でも解けます：${esc(CFG.bookTitle)}<br><small class="muted">120問・全問に解き方つき・書き込めるメモ表つき</small></span><a class="btn y" href="${esc(CFG.bookUrl)}" target="_blank" rel="noopener">Amazonで見る</a></div>`:'';
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 // トップ（今日の問題。日付はブラウザで決まる）
 write('',layout('',{title:'今日の錠前｜毎日1問の暗証番号推理パズル',desc:'手がかりから4桁の暗証番号を推理する、毎日1問のパズル。仮定なしで必ず解けて、全問に解き方つき。',nav:'today',game:true,
@@ -78,7 +80,7 @@ for(const d of dates.filter(x=>x<TODAY)){const dir=`puzzle/${d}/answer`;const p=
 <h2>決め手の一手</h2><p>${esc(key.msg)}</p>
 <h2>全手順</h2><p class="small muted">緑の枠が、その手順で変わったマスです。●確定　×その桁には来ない　―答えに入らない</p>
 <div class="steps">${s.steps.map((x,i)=>`<div class="step"><p><span class="sn">${i+1}.</span>${esc(x.msg)}</p>${grid(x)}</div>`).join('')}</div>
-${adSlot()}<p class="row" style="justify-content:flex-start;margin-top:20px"><a class="btn" href="${LINKS==='file'?'../index.html':'/'+'puzzle/'+d+'/'}">この問題で遊ぶ</a><a class="btn y" href="${LINKS==='file'?rel(dir,''):'/'}">今日の問題へ</a></p>`}));}
+${bookBox()}${adSlot()}<p class="row" style="justify-content:flex-start;margin-top:20px"><a class="btn" href="${LINKS==='file'?'../index.html':'/'+'puzzle/'+d+'/'}">この問題で遊ぶ</a><a class="btn y" href="${LINKS==='file'?rel(dir,''):'/'}">今日の問題へ</a></p>`}));}
 // 過去問
 {const byM={};dates.slice().reverse().forEach(d=>{(byM[d.slice(0,7)]=byM[d.slice(0,7)]||[]).push(d)});
  const L=to=>LINKS==='file'?rel('archive',to):'/'+to+'/';
@@ -104,7 +106,7 @@ write('record',layout('record',{title:'記録と称号｜今日の錠前',desc:'
 <h2>例題</h2></article><div class="plates">${ex.cl.map(plate).join('')}</div>
 <div class="steps">${s.steps.map((x,i)=>`<div class="step"><p><span class="sn">${i+1}.</span>${esc(x.msg)}</p>${grid(x)}</div>`).join('')}</div>
 <p style="margin-top:14px">答えは <b style="font-weight:400;color:var(--yel);font-size:22px;letter-spacing:.1em">${ex.secret.join('')}</b> です。</p>
-<p class="row" style="justify-content:flex-start"><a class="btn y" href="${LINKS==='file'?rel('guide',''):'/'}">今日の問題を解く</a><a class="btn" href="${LINKS==='file'?rel('guide','practice'):'/practice/'}">練習問題</a></p>`}));}
+<p class="row" style="justify-content:flex-start"><a class="btn y" href="${LINKS==='file'?rel('guide',''):'/'}">今日の問題を解く</a><a class="btn" href="${LINKS==='file'?rel('guide','practice'):'/practice/'}">練習問題</a></p>${bookBox()}`}));}
 // 運営者情報・ホーム画面に追加
 write('about',layout('about',{title:'運営者情報｜今日の錠前',desc:'今日の錠前の運営者情報と、ホーム画面に追加する方法。',
   body:`<article class="prose"><h1>運営者情報</h1><p>サイト名：今日の錠前<br>運営者：${PH(CFG.operator,'運営者名')}<br>お問い合わせ：<a href="${LINKS==='file'?rel('about','contact'):'/contact/'}">お問い合わせページ</a></p>
